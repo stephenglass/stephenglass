@@ -35,7 +35,7 @@ const { class: className } = Astro.props;
     data-pet-caption
     hidden
     aria-hidden="true"
-    class="pet__text pet__caption text-ink-dim absolute right-full mr-2 text-sm leading-none whitespace-nowrap select-none"
+    class="pet__text pet__caption absolute right-full mr-2 text-sm leading-none whitespace-nowrap text-ink-dim select-none"
   ></span>
 
   <button
@@ -65,7 +65,7 @@ const { class: className } = Astro.props;
     data-pet-count
     hidden
     aria-hidden="true"
-    class="pet__text pet__count text-ink-dim absolute right-full bottom-0 text-sm leading-none tabular-nums select-none"
+    class="pet__text pet__count absolute right-full bottom-0 text-sm leading-none text-ink-dim tabular-nums select-none"
   ></span>
 
   {Object.entries(PARTICLES).map(([name, pixels]) => (
@@ -85,68 +85,68 @@ const { class: className } = Astro.props;
 </div>
 
 <style>
-  .pet {
-    width: calc(var(--tony-cols) * var(--tony-cell));
-  }
+.pet {
+  width: calc(var(--tony-cols) * var(--tony-cell));
+}
 
-  .pet__button {
-    -webkit-tap-highlight-color: transparent;
-    -webkit-touch-callout: none;
-    cursor: pointer;
-  }
+.pet__button {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
 
-  /* A comfortable tap target, even when he is small. */
-  .pet__button::before {
-    content: "";
-    position: absolute;
-    inset: -0.75rem;
-  }
+/* A comfortable tap target, even when he is small. */
+.pet__button::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem;
+}
 
-  [data-pet-sprite] :global([data-frame]:not([data-active])) {
-    display: none;
-  }
+[data-pet-sprite] :global([data-frame]:not([data-active])) {
+  display: none;
+}
 
-  /* What he says sits beside his head, level with his eyes. */
-  .pet__caption {
-    top: calc(6 * var(--tony-cell));
-  }
+/* What he says sits beside his head, level with his eyes. */
+.pet__caption {
+  top: calc(6 * var(--tony-cell));
+}
 
-  /* The count rests on the rule, a couple of cells clear of his paws. */
-  .pet__count {
-    margin-right: calc(1 * var(--tony-cell));
-    padding-bottom: calc(1 * var(--tony-cell));
-  }
+/* The count rests on the rule, a couple of cells clear of his paws. */
+.pet__count {
+  margin-right: calc(1 * var(--tony-cell));
+  padding-bottom: calc(1 * var(--tony-cell));
+}
 
-  /* Plain type that fades in and out like the rows' underline. */
-  .pet__text {
-    transition:
-      opacity 300ms var(--ease-out-soft),
-      display 300ms allow-discrete;
-  }
+/* Plain type that fades in and out like the rows' underline. */
+.pet__text {
+  transition:
+    opacity 300ms var(--ease-out-soft),
+    display 300ms allow-discrete;
+}
 
-  .pet__text[hidden] {
+.pet__text[hidden] {
+  opacity: 0;
+}
+
+@starting-style {
+  .pet__text:not([hidden]) {
     opacity: 0;
   }
+}
 
-  @starting-style {
-    .pet__text:not([hidden]) {
-      opacity: 0;
-    }
-  }
+/* Particles start just above his head, on his grid. */
+.pet :global(.pet-particle) {
+  position: absolute;
+  bottom: 100%;
+  left: calc(var(--x, 0) * var(--tony-cell));
+  width: calc(var(--w) * var(--tony-cell));
+}
 
-  /* Particles start just above his head, on his grid. */
-  .pet :global(.pet-particle) {
-    position: absolute;
-    bottom: 100%;
-    left: calc(var(--x, 0) * var(--tony-cell));
-    width: calc(var(--w) * var(--tony-cell));
-  }
-
-  .pet :global(.pet-particle [data-stage]:not([data-on])) {
-    display: none;
-  }
+.pet :global(.pet-particle [data-stage]:not([data-on])) {
+  display: none;
+}
 </style>
 
 <script>
-  import "@/scripts/pet";
+import "@/scripts/pet";
 </script>

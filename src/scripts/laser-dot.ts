@@ -5,13 +5,13 @@
  * `data-eye-col`.
  */
 import {
+  type Gaze,
   gazeFor,
+  type Move,
   nextMove,
   snap,
   tremor,
   visitPlan,
-  type Gaze,
-  type Move,
 } from "@/lib/laser";
 import { reducedMotion, tonyCell, whileOnScreen } from "@/scripts/motion";
 

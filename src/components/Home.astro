@@ -4,13 +4,11 @@
  * perched on their top rule, where a laser dot now and then visits. Tonelabs
  * is the one dark row.
  *
- * Two layouts, switched by `LayoutSwitch` through `html[data-layout]`:
- * compact sets everything together in a centred column; full spreads the name
- * and links across the screen, top and bottom. On Auto, full is used on
- * portrait and squarish screens, compact on wide ones (`src/lib/layout.ts`).
+ * The layout follows the screen automatically in CSS: full (name at top, links
+ * at bottom) on portrait and squarish screens up to 100rem wide, and compact
+ * (centred column) on wider ones.
  */
 import LaserDot from "@/components/LaserDot.astro";
-import LayoutSwitch from "@/components/LayoutSwitch.astro";
 import PetTony from "@/components/PetTony.astro";
 import TonelabsDither from "@/components/TonelabsDither.astro";
 import { site } from "@/data/site";
@@ -40,7 +38,7 @@ const nameStyle = [
 ].join("; ");
 ---
 
-<div class="page gutter min-h-svh">
+<div class="page min-h-svh gutter">
   <div class="column">
     <h1 class="name" style={nameStyle}>
       {site.name}
@@ -57,8 +55,8 @@ const nameStyle = [
               class:list={[
                 "row",
                 link.dark
-                  ? "row--dark bg-obsidian text-bone relative isolate overflow-hidden"
-                  : "border-ink/10 border-t",
+                  ? "row--dark relative isolate overflow-hidden bg-obsidian text-bone"
+                  : "border-t border-ink/10",
               ]}
             >
               {link.dark && <TonelabsDither class="absolute inset-0 -z-10" />}
@@ -80,118 +78,119 @@ const nameStyle = [
       </ul>
     </nav>
   </div>
-  <LayoutSwitch />
 </div>
 
 <style>
-  /* Compact (and without JS): name and links together, centred on the screen. */
+/* Compact (wide screens): name and links together, centred on the screen. */
+.page {
+  --measure: 48rem;
+  --tony-cell: 2px;
+  display: grid;
+  place-items: center;
+}
+
+@media (width >= 48rem) {
   .page {
-    --measure: 56rem;
-    --tony-cell: 2px;
-    display: grid;
-    place-items: center;
+    --tony-cell: 3px;
   }
+}
 
-  @media (width >= 48rem) {
-    .page {
-      --tony-cell: 3px;
-    }
-  }
+.column {
+  container-type: inline-size;
+  width: 100%;
+  max-width: var(--measure);
+  padding-block: 4rem;
+}
 
-  .column {
-    container-type: inline-size;
-    width: 100%;
-    max-width: var(--measure);
-    padding-block: 4rem;
-  }
+/* The name fills its measure on one line (see src/lib/name.ts). */
+.name {
+  font-size: calc(min(100cqw, var(--measure)) / var(--ink-em));
+}
 
-  /* The name fills its measure on one line (see src/lib/name.ts). */
-  .name {
-    font-size: calc(min(100cqw, var(--measure)) / var(--ink-em));
-  }
+.links {
+  margin-top: clamp(7.5rem, 14svh, 9.5rem);
+}
 
-  .links {
-    margin-top: clamp(6rem, 13svh, 8.5rem);
-  }
-
-  /* Full: the name at the top, the links at the bottom of the screen. */
-  :global(html[data-layout="full"]) .page {
+/* Full (portrait and squarish screens up to 100rem wide): name at top, links at bottom. */
+@media (max-aspect-ratio: 4 / 3) and (max-width: 100rem) {
+  .page {
     display: block;
   }
 
-  :global(html[data-layout="full"]) .column {
+  .column {
     display: grid;
     grid-template-rows: 1fr auto;
     grid-template-columns: minmax(0, 1fr);
-    max-width: none;
     min-height: 100svh;
+    margin-inline: auto;
     padding-top: clamp(4.5rem, 14svh, 8rem);
     padding-bottom: clamp(1rem, 4svh, 2.5rem);
   }
 
-  :global(html[data-layout="full"]) .links {
+  .links {
     margin-top: 8rem;
   }
+}
 
-  /* Tony sits on the links' top rule, at the right, out of the way. */
-  .links :global(.links__tony) {
-    position: absolute;
-    right: 0.75rem;
-    bottom: 100%;
-  }
+/* Tony sits on the links' top rule, at the right, out of the way. */
+.links :global(.links__tony) {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 100%;
+}
 
-  .row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding-block: clamp(0.85rem, 2.2svh, 1.35rem);
-  }
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: clamp(0.75rem, 2.5vw, 1.5rem);
+  padding-block: clamp(0.85rem, 2.2svh, 1.35rem);
+}
 
-  .row__label {
-    font-size: clamp(1.625rem, 1.1rem + 1.8vw, 2.5rem);
-    font-weight: 650;
-    letter-spacing: -0.035em;
-    line-height: 1.1;
-  }
+.row__label {
+  font-size: clamp(1.625rem, 1.1rem + 1.8vw, 2.5rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
 
-  .row:hover .row__label,
-  .row:focus-visible .row__label {
-    text-decoration-color: currentColor;
-  }
+.row:hover .row__label,
+.row:focus-visible .row__label {
+  text-decoration-color: currentColor;
+}
 
-  .row__detail {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 1rem;
-    transition: color 300ms var(--ease-out-soft);
-  }
+.row__detail {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.45rem, 0.3rem + 0.6vw, 0.75rem);
+  font-size: clamp(0.875rem, 0.78rem + 0.45vw, 1rem);
+  transition: color 300ms var(--ease-out-soft);
+}
 
-  .row:hover .row__detail,
-  .row:focus-visible .row__detail {
-    color: inherit;
-  }
+.row:hover .row__detail,
+.row:focus-visible .row__detail {
+  color: inherit;
+}
 
-  .row__arrow {
-    width: 1.125rem;
-    height: 1.125rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: square;
-  }
+.row__arrow {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+}
 
-  /* The dark window bleeds past the column so its label still lines up. */
+/* The dark window bleeds past the column so its label still lines up. */
+.row--dark {
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+}
+
+@media (width >= 48rem) {
   .row--dark {
-    margin-inline: -1rem;
-    padding-inline: 1rem;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
   }
-
-  @media (width >= 48rem) {
-    .row--dark {
-      margin-inline: -1.25rem;
-      padding-inline: 1.25rem;
-    }
-  }
+}
 </style>

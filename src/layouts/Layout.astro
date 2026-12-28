@@ -4,7 +4,6 @@ import "@/styles/global.css";
 import { Font } from "astro:assets";
 
 import { site } from "@/data/site";
-import { FULL_BY_DEFAULT, LAYOUT_KEY, LAYOUTS } from "@/lib/layout";
 import { absoluteUrl, withBase } from "@/lib/url";
 
 interface Props {
@@ -25,77 +24,55 @@ const personJsonLd = JSON.stringify({
   email: `mailto:${site.email}`,
   image: socialImageUrl,
   sameAs: [site.githubUrl, site.tonelabsUrl],
-});
+}).replace(/</g, "\\u003c");
 ---
 
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
 
     <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    <meta name="description" content={description}>
+    <link rel="canonical" href={canonicalUrl}>
 
-    <link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")} />
+    <link rel="icon" type="image/svg+xml" href={withBase("favicon.svg")}>
     <link
       rel="icon"
       type="image/png"
       sizes="32x32"
       href={withBase("favicon-32x32.png")}
-    />
+    >
     <link
       rel="apple-touch-icon"
       sizes="180x180"
       href={withBase("apple-touch-icon.png")}
-    />
-    <meta name="theme-color" content={site.themeColor} />
+    >
+    <meta name="theme-color" content={site.themeColor}>
 
-    <meta property="og:type" content="profile" />
-    <meta property="og:site_name" content={site.name} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={socialImageUrl} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content={site.name}>
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
+    <meta property="og:url" content={canonicalUrl}>
+    <meta property="og:image" content={socialImageUrl}>
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta
       property="og:image:alt"
       content={`${site.name}, with Tony, a black pixel-art cat.`}
-    />
-    <meta name="twitter:card" content="summary_large_image" />
+    >
+    <meta name="twitter:card" content="summary_large_image">
 
     <script type="application/ld+json" set:html={personJsonLd} />
     <Font cssVariable="--font-instrument-sans" preload />
-    <!--
-      Set the layout before first paint: the visitor's chosen layout, else
-      Auto's pick for this screen (resolveLayout in src/lib/layout.ts).
-      LayoutSwitch keeps Auto in step as the screen changes shape.
-    -->
-    <script
-      is:inline
-      define:vars={{
-        key: LAYOUT_KEY,
-        layouts: LAYOUTS,
-        fullByDefault: FULL_BY_DEFAULT,
-      }}
-    >
-      let stored = null;
-      try {
-        stored = localStorage.getItem(key);
-      } catch {}
-      document.documentElement.dataset.layout = layouts.includes(stored)
-        ? stored
-        : matchMedia(fullByDefault).matches
-          ? "full"
-          : "compact";
-    </script>
   </head>
 
   <body>
     <a
       href="#main"
-      class="bg-ink text-paper fixed top-3 left-3 z-50 -translate-y-24 px-4 py-2 transition-transform focus-visible:translate-y-0"
+      class="fixed top-3 left-3 z-50 -translate-y-24 bg-ink px-4 py-2 text-paper transition-transform focus-visible:translate-y-0"
     >
       Skip to content
     </a>
@@ -105,7 +82,7 @@ const personJsonLd = JSON.stringify({
     </main>
 
     <script>
-      import "@/scripts/console";
+    import "@/scripts/console";
     </script>
   </body>
 </html>

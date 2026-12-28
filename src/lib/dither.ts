@@ -26,7 +26,7 @@ function hash3(x: number, y: number, z: number): number {
 
 const fade = (t: number): number => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
-const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+const clamp01 = (v: number): number => (v < 0 ? 0 : Math.min(v, 1));
 
 /** Smooth 3D value noise in 0–1. */
 export function valueNoise3(x: number, y: number, z: number): number {
@@ -74,7 +74,7 @@ export const beamsIntensity: IntensityFn = (x, y, t, width, height) => {
   const wave = (valueNoise3(v * 0.018, index * 3.7, t * 0.35) - 0.5) * 0.7;
   const across = raw + wave - Math.floor(raw + wave);
 
-  const fold = Math.pow(1 - across, 2.2);
+  const fold = (1 - across) ** 2.2;
   const travel = valueNoise3(index * 5.1, v * 0.012 - t * 0.45, t * 0.1);
   return clamp01(fold * (0.25 + travel * 1.1));
 };

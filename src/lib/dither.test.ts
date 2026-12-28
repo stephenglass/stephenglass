@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { beamsIntensity, renderDither, type Rgba } from "./dither.ts";
+import { beamsIntensity, type Rgba, renderDither } from "./dither.ts";
 
 const W = 64;
 const H = 16;

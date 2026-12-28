@@ -36,7 +36,7 @@ test("Tony looks left by one pixel, nothing else changing", () => {
   const shiftLeft = (pixels: readonly string[]): string =>
     eyes(pixels)
       .split("\n")
-      .map((row) => row.slice(1) + ".")
+      .map((row) => `${row.slice(1)}.`)
       .join("\n");
   assert.equal(eyes(lookLeft), shiftLeft(sit));
 });
