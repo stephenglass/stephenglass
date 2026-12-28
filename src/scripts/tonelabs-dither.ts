@@ -4,7 +4,7 @@
  * beams drift very slowly while on screen, and hold one still frame under
  * reduced motion.
  */
-import { beamsIntensity, renderDither, type Rgba } from "@/lib/dither";
+import { beamsIntensity, type Rgba, renderDither } from "@/lib/dither";
 import { BONE } from "@/lib/palette";
 import { reducedMotion, whileOnScreen } from "@/scripts/motion";
 

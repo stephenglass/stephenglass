@@ -20,9 +20,20 @@ const { class: className } = Astro.props;
 ></canvas>
 
 <style>
+.dither {
+  image-rendering: pixelated;
+  /* Thin the beams behind the label and the address so both read cleanly. */
+  mask-image: linear-gradient(
+    to right,
+    transparent 12%,
+    rgb(0 0 0 / 0.45) 38%,
+    rgb(0 0 0 / 0.45) 56%,
+    transparent 86%
+  );
+}
+
+@media (width >= 48rem) {
   .dither {
-    image-rendering: pixelated;
-    /* Thin the beams behind the label and the address so both read cleanly. */
     mask-image: linear-gradient(
       to right,
       transparent 4%,
@@ -31,8 +42,9 @@ const { class: className } = Astro.props;
       transparent 96%
     );
   }
+}
 </style>
 
 <script>
-  import "@/scripts/tonelabs-dither";
+import "@/scripts/tonelabs-dither";
 </script>

@@ -104,7 +104,7 @@ function initPet(root: HTMLElement): void {
   const hop = (height: number): void => {
     if (reducedMotion || height === 0) return;
     const cells = hopCells(height);
-    sprite.getAnimations().forEach((animation) => animation.cancel());
+    for (const animation of sprite.getAnimations()) animation.cancel();
     sprite.animate(stepped(cells, tonyCell(root)), {
       duration: (cells.length - 1) * HOP_STEP,
     });
@@ -151,12 +151,12 @@ function initPet(root: HTMLElement): void {
 
   /** A small flight of hearts, close around him. */
   const flight = (): void => {
-    [-12, -6, 0, 6, 12].forEach((offset, i) =>
+    [-12, -6, 0, 6, 12].forEach((offset, i) => {
       window.setTimeout(
         () => rise("heart", offset + randomInt(-1, 1), randomInt(6, 8)),
         i * 120,
-      ),
-    );
+      );
+    });
   };
 
   /** What he says, in plain type beside his head: a meow beats a purr. */

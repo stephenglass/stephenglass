@@ -14,25 +14,23 @@
     "astro": "astro",
     "e2e": "playwright test",
     "brand:assets": "node scripts/generate-brand-assets.ts",
-    "prettier": "prettier --write .",
-    "prettier:check": "prettier --check .",
+    "lint": "biome check .",
+    "format": "biome check --write .",
     "prepare": "husky",
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.3.5",
-    "tailwindcss": "^4.3.3"
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@axe-core/playwright": "^4.13.0",
-    "@playwright/test": "^1.63.0",
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "^1.66.1",
     "husky": "^9.1.7",
-    "prettier": "^3.9.9",
-    "prettier-plugin-astro": "^1.1.0",
-    "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^6.0.3"
   }
 }

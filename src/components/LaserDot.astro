@@ -27,22 +27,22 @@ const { width } = sizeOf(LASER);
 </span>
 
 <style>
-  .laser {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: calc(var(--laser-cols) * var(--tony-cell));
-    translate: 0 -50%;
-    opacity: 0;
-    transition: opacity 300ms var(--ease-out-soft);
-  }
+.laser {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--laser-cols) * var(--tony-cell));
+  translate: 0 -50%;
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out-soft);
+}
 
-  /* Partly see-through, so the red sits quietly on the paper. */
-  .laser[data-on] {
-    opacity: 0.55;
-  }
+/* Partly see-through, so the red sits quietly on the paper. */
+.laser[data-on] {
+  opacity: 0.55;
+}
 </style>
 
 <script>
-  import "@/scripts/laser-dot";
+import "@/scripts/laser-dot";
 </script>

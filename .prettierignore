@@ -1,4 +1,0 @@
-# Also skips everything in .gitignore.
-package-lock.json
-public
-src/assets/fonts

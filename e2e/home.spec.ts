@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { TONY_COLS, TONY_PAWS_COL } from "../src/lib/sprites.ts";
 
@@ -166,14 +166,15 @@ test.describe("Home page", () => {
   test("tab order follows the page", async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard order is checked on desktop");
     const names: string[] = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 5; i++) {
       await page.keyboard.press("Tab");
       names.push(
         await page.evaluate(() => {
           const el = document.activeElement as HTMLElement | null;
           return (
             el?.getAttribute("aria-label") ??
-            el?.innerText.replace(/\s+/g, " ").trim() ??
+            el?.querySelector(".row__label")?.textContent?.trim() ??
+            el?.textContent?.replace(/\s+/g, " ").trim() ??
             ""
           );
         }),
@@ -185,76 +186,42 @@ test.describe("Home page", () => {
       "GitHub",
       "Email",
       "Tonelabs",
-      "Auto",
-      "Compact",
-      "Full",
     ]);
   });
 
-  test("on auto, full on portrait and squarish screens, compact on wide ones", async ({
+  test("automatically uses full on portrait and squarish screens, compact on wide ones", async ({
     page,
   }) => {
-    const html = page.locator("html");
-    const auto = page.getByRole("button", { name: "Auto" });
+    await expect(page.locator("[data-layout-switch]")).toHaveCount(0);
 
+    // Wide screen -> compact (centred column constrained to 48rem).
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.reload();
-    await expect(auto).toHaveAttribute("aria-pressed", "true");
-    await expect(html).toHaveAttribute("data-layout", "compact");
+    const wideLinks = await box(links(page).nth(2));
+    expect(wideLinks.width).toBeLessThanOrEqual(840);
+    expect(900 - (wideLinks.y + wideLinks.height)).toBeGreaterThan(80);
 
-    // Auto follows the screen as it changes shape.
+    // Squarish screen <= 100rem -> full (links anchored near bottom, aligned with name).
     await page.setViewportSize({ width: 1200, height: 1000 });
-    await expect(html).toHaveAttribute("data-layout", "full");
+    const squareLinks = await box(links(page).nth(0));
+    const squareName = await box(page.locator("h1"));
+    const squareLast = await box(links(page).nth(2));
+    expect(1000 - (squareLast.y + squareLast.height)).toBeLessThan(64);
+    expect(
+      Math.abs(
+        squareName.x + squareName.width - (squareLinks.x + squareLinks.width),
+      ),
+    ).toBeLessThanOrEqual(4);
 
-    // Squarish but past 100rem: full's rows would run far past the name.
+    // Squarish but past 100rem -> compact (centred rather than anchored at bottom).
     await page.setViewportSize({ width: 1700, height: 1400 });
-    await expect(html).toHaveAttribute("data-layout", "compact");
+    const hugeLinks = await box(links(page).nth(2));
+    expect(hugeLinks.width).toBeLessThanOrEqual(840);
+    expect(1400 - (hugeLinks.y + hugeLinks.height)).toBeGreaterThan(200);
 
+    // Portrait mobile -> full (links anchored near bottom).
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.reload();
-    await expect(auto).toHaveAttribute("aria-pressed", "true");
-    await expect(html).toHaveAttribute("data-layout", "full");
     const tonelabs = await box(links(page).nth(2));
     expect(844 - (tonelabs.y + tonelabs.height)).toBeLessThan(48);
-  });
-
-  test("switches layouts, remembers, and goes back to auto", async ({
-    page,
-  }) => {
-    const html = page.locator("html");
-    const button = (name: string) =>
-      page.getByRole("button", { name, exact: true });
-    const pressed = (name: string) =>
-      expect(button(name)).toHaveAttribute("aria-pressed", "true");
-    const initial = (await html.getAttribute("data-layout")) ?? "";
-    // Pick the layout auto didn't.
-    const [other, Other] =
-      initial === "full" ? ["compact", "Compact"] : ["full", "Full"];
-    await pressed("Auto");
-
-    const nameBefore = await page.locator("h1").boundingBox();
-    await button(Other).click();
-    await expect(html).toHaveAttribute("data-layout", other);
-    await pressed(Other);
-    await expect(button("Auto")).toHaveAttribute("aria-pressed", "false");
-    const nameAfter = await page.locator("h1").boundingBox();
-    expect(nameAfter?.y).not.toBe(nameBefore?.y);
-
-    await page.reload();
-    await expect(html).toHaveAttribute("data-layout", other);
-    await pressed(Other);
-
-    // A choice holds when the screen changes shape.
-    const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
-    await page.setViewportSize({ width: height, height: width });
-    await expect(html).toHaveAttribute("data-layout", other);
-    await page.setViewportSize({ width, height });
-
-    await button("Auto").click();
-    await expect(html).toHaveAttribute("data-layout", initial);
-    await page.reload();
-    await expect(html).toHaveAttribute("data-layout", initial);
-    await pressed("Auto");
   });
 
   test("the Tonelabs dither is decorative and drifts", async ({ page }) => {
@@ -364,12 +331,11 @@ test.describe("Laser dot", () => {
 test.describe("Without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("every link still shows; the layout switch hides", async ({ page }) => {
+  test("every link still shows; the laser dot hides", async ({ page }) => {
     await page.goto("/");
     await expect(links(page)).toHaveCount(3);
     for (const link of await links(page).all())
       await expect(link).toBeVisible();
-    await expect(page.locator("[data-layout-switch]")).toBeHidden();
     await expect(laser(page)).toBeHidden();
   });
 });

@@ -5,7 +5,7 @@
  * blue) colour Tony's particles.
  */
 import { INK } from "./palette.ts";
-import { recolor, sizeOf, withLight, type Pixels } from "./pixels.ts";
+import { type Pixels, recolor, sizeOf, withLight } from "./pixels.ts";
 
 /** Fills for every key. Inline SVGs draw `z` in the text colour instead. */
 export const PALETTE: Readonly<Record<string, string>> = {

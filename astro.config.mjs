@@ -1,6 +1,6 @@
-import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
+import { defineConfig, fontProviders } from "astro/config";
 
 // GitHub Pages: the deploy workflow sets BASE_PATH ("/" on the custom domain,
 // "/<repo>/" otherwise) and SITE_URL to match. Never hard-code root-relative

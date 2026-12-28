@@ -5,6 +5,8 @@ This repository is the source for my [personal landing page](https://stephen.gla
 - `npm run dev` - Starts a dev server at <http://localhost:4321/>
 - `npm run build` - Builds for production, emitting to `dist/`
 - `npm run preview` - Serves the production build at <http://localhost:4321/>
+- `npm run lint` - Runs Biome linter and formatter checks (`biome check .`)
+- `npm run format` - Formats and applies safe Biome fixes (`biome check --write .`)
 - `npm run check` - Type-checks the project (`astro check`)
 - `npm test` - Unit tests for the pure helpers in `src/lib`
 - `npm run e2e` - Playwright end-to-end and accessibility tests (first run: `npx playwright install chromium`)
